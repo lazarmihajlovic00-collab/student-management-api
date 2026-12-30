@@ -31,6 +31,7 @@ class GradeServiceTest {
         student.setName("Lazar");
         Course course = new Course();
         course.setName("Programiranje");
+        student.getCourses().add(course);
 
         when(studentRepository.findById(1)).thenReturn(Optional.of(student));
         when(courseRepository.findById(1)).thenReturn(Optional.of(course));
