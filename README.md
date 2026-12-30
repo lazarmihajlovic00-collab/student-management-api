@@ -21,6 +21,7 @@ The project demonstrates clean layered architecture, enterprise security, contai
 - **Role-Based Access Control (RBAC):** Distinct permission levels (`USER` vs `ADMIN`).
 - **Refresh Token Lifecycle:** Secure refresh token rotation, database token persistence, expiration handling, and token revocation/logout flow.
 - **Database Migrations:** Automated schema versioning and database evolution using **Flyway**.
+- **Student Map (GIS):** Home towns and departments stored as PostGIS points, radius and drawn-area search returned as GeoJSON, shown on an OpenLayers map.
 - **Data Querying:** Built-in pagination, sorting, and dynamic search capabilities.
 - **Containerization & Cloud CI/CD:**
     - Dockerized application and local setup via `docker-compose`.
@@ -35,9 +36,10 @@ The project demonstrates clean layered architecture, enterprise security, contai
 - **Core & Framework:** Java 21, Spring Boot 3
 - **Security:** Spring Security, JSON Web Tokens (JWT)
 - **Persistence & DB:** Spring Data JPA, Hibernate, PostgreSQL, Flyway Migrations
+- **GIS:** PostGIS, Hibernate Spatial (JTS), GeoJSON, OpenLayers
 - **Containerization & DevOps:** Docker, Docker Hub, Docker Compose
 - **CI/CD & Hosting:** GitHub Actions, Render Cloud Services
-- **Testing:** JUnit 5, Mockito, H2 Database
+- **Testing:** JUnit 5, Mockito, H2 Database, Testcontainers (PostGIS)
 - **Documentation & Tools:** Swagger / OpenAPI, Maven
 
 ---
@@ -54,6 +56,7 @@ src/main/java/com/student
 ├── department/     # Department management domain logic
 ├── course/         # Course domain logic
 ├── grade/          # Grading domain logic
+├── map/            # Locations, PostGIS queries and GeoJSON for the student map
 ├── refreshtoken/   # Refresh token lifecycle & DB repository
 ├── common/         # Base entities & shared audit utilities
 └── exception/      # Centralized global exception handler & error response models
@@ -75,6 +78,32 @@ Authorization: Bearer <your_jwt_access_token>
 | :--- | :--- |
 | **USER** | Read student records, search, filter, and view course/department details (GET requests). |
 | **ADMIN** | Full authority: Create, Update, Delete students, assign courses, manage roles and system resources. |
+
+---
+
+## 🗺️ Student Map
+
+The map answers two questions: where do students come from, and how far do they live from their department (for example, when deciding who needs a dormitory place). Open `http://localhost:8080/map.html` and sign in as an `ADMIN`.
+
+| Endpoint | Role | What it does |
+| :--- | :--- | :--- |
+| `PUT /api/students/{id}/home-location` | ADMIN | Sets a student's home town. |
+| `PUT /api/departments/{id}/location` | ADMIN | Sets a department's position. |
+| `GET /api/map/departments` | USER, ADMIN | Departments as GeoJSON. |
+| `GET /api/map/students` | ADMIN | Students with the distance to their own department. |
+| `GET /api/map/students/near?departmentId=1&radiusKm=50` | ADMIN | Students within a radius, nearest first (`ST_DWithin`). |
+| `POST /api/map/students/in-area` | ADMIN | Students inside a GeoJSON polygon drawn on the map (`ST_Covers`). |
+
+- **Coordinates** are stored as `geometry(Point, 4326)` (GPS longitude/latitude). Distances are calculated on `geography`, so they are in metres. Both searches have a GiST index.
+- **Privacy:** only the town is stored. Coordinates are rounded to two decimals (about 1 km) on the server, and only admins can read them.
+- **Migrations** that need PostGIS are in `db/vendor/postgresql`, so the H2 tests skip them. The spatial queries are tested on a real PostGIS container, so `mvn test` needs Docker running.
+
+To try it with fictional data, start the project with Docker Compose, register a user through `/auth/register`, then run:
+
+```bash
+docker exec -i postgres-student-db psql -U lazar lazardb < demo/demo-data.sql
+docker exec postgres-student-db psql -U lazar lazardb -c "UPDATE users SET role = 'ADMIN' WHERE email = '<your email>'"
+```
 
 ---
 

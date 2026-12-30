@@ -6,6 +6,7 @@ import com.student.student.Student;
 import jakarta.persistence.*;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
+import org.locationtech.jts.geom.Point;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,9 @@ public class Department extends BaseEntity {
     private String code;
 
     private String name;
+
+    /** Longitude/latitude, SRID 4326. */
+    private Point location;
 
     @OneToMany(mappedBy = "department")
     private List<Student> students = new ArrayList<>();
@@ -62,6 +66,14 @@ public class Department extends BaseEntity {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public Point getLocation() {
+        return location;
+    }
+
+    public void setLocation(Point location) {
+        this.location = location;
     }
 
     public List<Student> getStudents() {
