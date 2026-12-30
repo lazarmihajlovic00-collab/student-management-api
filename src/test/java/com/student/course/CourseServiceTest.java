@@ -1,5 +1,7 @@
 package com.student.course;
 
+import com.student.department.Department;
+import com.student.department.DepartmentRepository;
 import com.student.exception.CourseAlreadyExistsException;
 import com.student.exception.CourseNotFoundException;
 import org.junit.jupiter.api.Test;
@@ -20,6 +22,9 @@ class CourseServiceTest {
     @Mock
     private CourseRepository courseRepository;
 
+    @Mock
+    private DepartmentRepository departmentRepository;
+
     @InjectMocks
     private CourseService courseService;
 
@@ -30,8 +35,12 @@ class CourseServiceTest {
         request.setCode("OOP");
         request.setCredits(6);
         request.setMaxStudents(50);
+        request.setDepartmentId(1);
+
+        Department department = new Department(1, "SE", "Software Engineering");
 
         when(courseRepository.existsByCode("OOP")).thenReturn(false);
+        when(departmentRepository.findById(1)).thenReturn(Optional.of(department));
 
         courseService.createCourse(request);
 
@@ -43,6 +52,7 @@ class CourseServiceTest {
         assertEquals("OOP", savedCourse.getCode());
         assertEquals(6, savedCourse.getCredits());
         assertEquals(50, savedCourse.getMaxStudents());
+        assertEquals(department, savedCourse.getDepartment());
     }
 
     @Test
