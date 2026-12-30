@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student map</title>
+    <link rel="stylesheet" href="/webjars/ol/10.6.1/ol.css">
+    <link rel="stylesheet" href="/map/map.css">
+</head>
+<body>
+<aside>
+    <h1>Student map</h1>
+    <p class="lead">Where students come from and how far they live from their department.</p>
+
+    <form id="login">
+        <label>Email <input name="email" type="email" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit" class="primary">Sign in</button>
+    </form>
+
+    <div id="tools" hidden>
+        <form id="near">
+            <h2>Within a radius</h2>
+            <label>Department <select name="departmentId" required></select></label>
+            <label>Radius (km) <input name="radiusKm" type="number" min="1" max="1000" value="50" required></label>
+            <button type="submit" class="primary">Find students</button>
+        </form>
+
+        <h2>Inside an area</h2>
+        <div class="row">
+            <button type="button" id="draw" aria-pressed="false">Draw area</button>
+            <button type="button" id="reset">Show all</button>
+        </div>
+    </div>
+
+    <p id="status" role="status"></p>
+    <ol id="results"></ol>
+</aside>
+
+<main id="map" tabindex="0" aria-label="Map of departments and student home towns"></main>
+<div id="popup" hidden></div>
+
+<script src="/webjars/ol/10.6.1/dist/ol.js"></script>
+<script src="/map/map.js"></script>
+</body>
+</html>

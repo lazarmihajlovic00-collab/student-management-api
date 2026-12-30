@@ -7,6 +7,7 @@ import com.student.grade.Grade;
 import jakarta.persistence.*;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
+import org.locationtech.jts.geom.Point;
 
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -35,6 +36,13 @@ public class Student extends BaseEntity {
     private LocalDate enrollmentDate;
 
     private LocalDate graduationDate;
+
+    @Column(name = "home_city")
+    private String homeCity;
+
+    /** Town of residence (longitude/latitude, SRID 4326), rounded to about 1 km. */
+    @Column(name = "home_location")
+    private Point homeLocation;
 
     @ManyToOne
     private Department department;
@@ -115,6 +123,22 @@ public class Student extends BaseEntity {
 
     public void setGraduationDate(LocalDate graduationDate) {
         this.graduationDate = graduationDate;
+    }
+
+    public String getHomeCity() {
+        return homeCity;
+    }
+
+    public void setHomeCity(String homeCity) {
+        this.homeCity = homeCity;
+    }
+
+    public Point getHomeLocation() {
+        return homeLocation;
+    }
+
+    public void setHomeLocation(Point homeLocation) {
+        this.homeLocation = homeLocation;
     }
 
     public Department getDepartment() {

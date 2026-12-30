@@ -49,7 +49,11 @@ public class SecurityConfig {
                                 "/auth/**",
                                 "/v1",
                                 "/swagger-ui/**",
-                                "/v3/api-docs/**"
+                                "/v3/api-docs/**",
+                                // Static map page only: the data behind it still needs a token
+                                "/map.html",
+                                "/map/**",
+                                "/webjars/ol/**"
                         ).permitAll()
 
                         .requestMatchers(HttpMethod.GET, "/api/dashboard/**").hasAnyRole("USER", "ADMIN")
@@ -64,7 +68,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/api/students/*/activate").hasRole("ADMIN")
 
                         .requestMatchers(HttpMethod.POST, "/api/departments/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/departments/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/departments/**").hasAnyRole("USER", "ADMIN")
+
+                        // Where students live is personal data, so only admins see it
+                        .requestMatchers("/api/map/students/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/map/departments").hasAnyRole("USER", "ADMIN")
 
                         .requestMatchers(HttpMethod.PATCH, "/api/students/*/department/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/students/*/courses/*").hasRole("ADMIN")
